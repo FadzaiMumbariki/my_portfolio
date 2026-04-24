@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fadzai Mumbariki · Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;800;900&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════ ROOT ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020508;--bg2:#050a0e;--surface:#080f18;--surface2:#0b1520;
+  --border:rgba(0,255,159,.10);--border2:rgba(0,255,159,.22);
+  --green:#00ff9f;--gdim:rgba(0,255,159,.08);--gglow:rgba(0,255,159,.28);
+  --cyan:#00b4d8;--yellow:#f7c948;--red:#ff4d6d;
+  --white:#e2f0eb;--muted:#4a7070;--muted2:#2e4a50;
+  --fd:'Orbitron',monospace;--fb:'Exo 2',sans-serif;--fm:'Share Tech Mono',monospace;
+  --r:8px;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:var(--fb);font-size:16px;overflow-x:hidden;line-height:1.6}
+a{text-decoration:none;color:inherit}ul{list-style:none}img{display:block;width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+
+/* ═══════ CANVASES ═══════ */
+#bgEarth,#bgCode{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+#bgCode{z-index:1}
+
+/* ═══════ OVERLAYS ═══════ */
+.grid-bg{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background-image:linear-gradient(rgba(0,255,159,.016) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,159,.016) 1px,transparent 1px);
+  background-size:55px 55px}
+.scanlines{position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px)}
+.vignette{position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.72) 100%)}
+
+/* ═══════ MODAL ═══════ */
+.modal-overlay{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;padding:1.5rem;
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r);
+  max-width:520px;width:100%;overflow:hidden;
+  box-shadow:0 0 60px rgba(0,255,159,.14),0 32px 80px rgba(0,0,0,.7);
+  transform:translateY(22px) scale(.96);transition:transform .35s var(--ease)}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 1.4rem;background:rgba(0,255,159,.06);border-bottom:1px solid var(--border)}
+.modal-label{font-family:var(--fm);font-size:.72rem;color:var(--green);letter-spacing:.1em}
+.modal-close{background:none;border:1px solid var(--border2);color:var(--muted);
+  font-family:var(--fm);font-size:.72rem;cursor:pointer;padding:.25rem .6rem;border-radius:4px;
+  transition:color .2s,border-color .2s}
+.modal-close:hover{color:var(--red);border-color:var(--red)}
+.modal-box>*:not(.modal-header){padding-left:1.8rem;padding-right:1.8rem}
+.modal-emoji{font-family:var(--fm);font-size:2.2rem;color:var(--green);margin:1.4rem 0 .6rem}
+.modal-title{font-family:var(--fd);font-size:1.3rem;font-weight:700;margin-bottom:.8rem;letter-spacing:.04em}
+.modal-desc{font-size:.93rem;color:rgba(226,240,235,.65);line-height:1.75;margin-bottom:1.4rem}
+.modal-sec-lbl{font-family:var(--fm);font-size:.65rem;letter-spacing:.18em;color:var(--cyan);margin-bottom:.7rem}
+.modal-langs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.6rem}
+.modal-langs span{font-family:var(--fm);font-size:.68rem;background:rgba(0,180,216,.1);color:var(--cyan);
+  border:1px solid rgba(0,180,216,.25);padding:.22rem .7rem;border-radius:4px;letter-spacing:.04em}
+.modal-gh-btn{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--fm);font-size:.8rem;
+  letter-spacing:.06em;background:var(--green);color:#020508;font-weight:600;
+  padding:.75rem 1.5rem;border-radius:var(--r);margin-bottom:1.8rem;transition:box-shadow .2s,transform .2s}
+.modal-gh-btn:hover{box-shadow:0 0 22px var(--gglow);transform:translateY(-2px)}
+
+/* ═══════ NAV ═══════ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;
+  justify-content:space-between;padding:1rem 2rem;
+  border-bottom:1px solid transparent;transition:background .4s,border-color .4s,backdrop-filter .4s}
+.nav.stuck{background:rgba(2,5,8,.94);backdrop-filter:blur(22px);border-color:var(--border)}
+.nav-logo{font-family:var(--fd);font-size:1.1rem;font-weight:800;letter-spacing:.1em;
+  display:flex;align-items:center;gap:.1em;animation:logoFlicker 9s ease-in-out infinite}
+.logo-bracket{color:var(--green)}.logo-sub{color:var(--green);font-size:.75rem;letter-spacing:.05em}
+@keyframes logoFlicker{0%,94%,100%{opacity:1}95%{opacity:.5}96%{opacity:1}97%{opacity:.3}98%{opacity:1}}
+.nav-links{display:flex;gap:1.8rem}
+.nl{font-family:var(--fm);font-size:.75rem;letter-spacing:.06em;color:var(--muted);
+  transition:color .2s;position:relative}
+.nl::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1px;background:var(--green);
+  transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.nl:hover,.nl.active{color:var(--green)}.nl:hover::after,.nl.active::after{transform:scaleX(1)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;
+  border:1px solid var(--border2);padding:.5rem .6rem;border-radius:4px;cursor:pointer}
+.hamburger span{display:block;width:20px;height:1.5px;background:var(--green);border-radius:1px;transition:transform .3s,opacity .3s,width .3s}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0;width:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* ═══════ DRAWER ═══════ */
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:490;width:min(300px,88vw);
+  background:var(--surface2);border-left:1px solid var(--border2);
+  padding:0 0 2rem;display:flex;flex-direction:column;
+  transform:translateX(110%);transition:transform .38s var(--ease)}
+.drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);background:rgba(0,255,159,.04)}
+.drawer-label{font-family:var(--fm);font-size:.68rem;color:var(--green);letter-spacing:.12em}
+.drawer-close{background:none;border:1px solid var(--border2);color:var(--muted);
+  font-family:var(--fm);font-size:.68rem;cursor:pointer;padding:.2rem .5rem;border-radius:4px;transition:color .2s,border-color .2s}
+.drawer-close:hover{color:var(--red);border-color:var(--red)}
+.drawer-ul{padding:1.5rem;display:flex;flex-direction:column;gap:.2rem;flex:1}
+.dl{display:flex;align-items:center;gap:.8rem;font-family:var(--fd);font-size:1rem;font-weight:600;
+  color:var(--white);padding:.7rem .5rem;border-bottom:1px solid rgba(0,255,159,.06);
+  transition:color .2s,padding-left .2s}
+.dl:hover{color:var(--green);padding-left:.8rem}
+.dl-num{font-family:var(--fm);font-size:.65rem;color:var(--green)}
+.drawer-links{display:flex;gap:.8rem;padding:0 1.5rem;flex-wrap:wrap}
+.drawer-links a{font-family:var(--fm);font-size:.7rem;color:var(--muted);
+  border:1px solid var(--border);padding:.3rem .8rem;border-radius:4px;transition:color .2s,border-color .2s}
+.drawer-links a:hover{color:var(--green);border-color:var(--green)}
+.drawer-bd{position:fixed;inset:0;z-index:480;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer-bd.show{opacity:1;pointer-events:all}
+
+/* ═══════ HERO ═══════ */
+.hero{min-height:100svh;position:relative;z-index:4;display:flex;align-items:center;
+  padding:7rem 1.5rem 4rem;overflow:hidden;background:transparent}
+.hero-content{max-width:1100px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:3.5rem;align-items:center}
+.hero-hline{position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,255,159,.1),transparent);pointer-events:none}
+.h1{top:30%}.h2{bottom:25%}
+.hero-vline{position:absolute;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(0,255,159,.07),transparent);pointer-events:none}
+.v1{left:15%}.v2{right:15%}
+.hero-particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.terminal-window{background:rgba(2,6,12,.97);border:1px solid var(--border2);border-radius:var(--r);
+  overflow:hidden;box-shadow:0 0 50px rgba(0,255,159,.09),0 30px 70px rgba(0,0,0,.6)}
+.tw-bar{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;
+  background:rgba(0,255,159,.04);border-bottom:1px solid var(--border)}
+.tw-dot{width:11px;height:11px;border-radius:50%}
+.tw-dot.red{background:#ff5f57}.tw-dot.yellow{background:#ffbd2e}.tw-dot.green{background:#28ca41}
+.tw-title{font-family:var(--fm);font-size:.68rem;color:var(--muted);margin-left:.4rem}
+.tw-body{padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:.55rem}
+.tw-line{font-family:var(--fm);font-size:.8rem;line-height:1.5}
+.tw-prompt{color:var(--green)}.tw-cmd{color:var(--cyan)}
+.tw-out{color:rgba(226,240,235,.7);padding-left:1rem}
+.tw-typed{color:var(--yellow);min-height:1.4em}
+.tw-cursor-blink{color:var(--green);animation:cblink 1s step-start infinite}
+@keyframes cblink{50%{opacity:0}}
+.hero-text{position:relative;z-index:2}
+.hero-sub-label{font-family:var(--fm);font-size:.68rem;color:var(--green);letter-spacing:.18em;margin-bottom:1rem;display:block}
+.hero-name{font-family:var(--fd);font-weight:900;font-size:clamp(2.8rem,6vw,5.2rem);
+  line-height:.93;letter-spacing:.04em;margin-bottom:1rem;display:flex;flex-direction:column}
+.hn-line.accent{color:var(--green);text-shadow:0 0 35px rgba(0,255,159,.45)}
+.hero-tagline{font-family:var(--fm);font-size:.88rem;color:var(--cyan);letter-spacing:.06em;margin-bottom:1rem}
+.hero-bio{font-size:1rem;color:rgba(226,240,235,.6);line-height:1.75;max-width:480px;margin-bottom:2rem}
+.hero-actions{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:1.8rem}
+.hero-stack{display:flex;gap:.4rem;flex-wrap:wrap}
+.hero-stack span{font-family:var(--fm);font-size:.65rem;border:1px solid var(--border);color:var(--muted);
+  padding:.25rem .7rem;border-radius:4px;letter-spacing:.04em;transition:border-color .2s,color .2s;
+  animation:chipFloat 3s ease-in-out infinite alternate}
+.hero-stack span:nth-child(2){animation-delay:.25s}.hero-stack span:nth-child(3){animation-delay:.5s}
+.hero-stack span:nth-child(4){animation-delay:.75s}.hero-stack span:nth-child(5){animation-delay:1s}
+.hero-stack span:nth-child(6){animation-delay:1.25s}
+.hero-stack span:hover{border-color:var(--green);color:var(--green)}
+@keyframes chipFloat{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.hero-status{position:absolute;bottom:2rem;right:2rem;font-family:var(--fm);font-size:.65rem;
+  color:var(--muted);letter-spacing:.1em;display:flex;align-items:center;gap:.5rem}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:spulse 2s ease-in-out infinite}
+@keyframes spulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,159,.5)}50%{box-shadow:0 0 0 7px rgba(0,255,159,0)}}
+.cta-primary{display:inline-flex;align-items:center;font-family:var(--fm);font-size:.8rem;
+  letter-spacing:.08em;background:var(--green);color:#020508;font-weight:600;
+  padding:.78rem 1.6rem;border-radius:var(--r);transition:box-shadow .25s,transform .2s;position:relative}
+.cta-primary::after{content:'';position:absolute;inset:-4px;border-radius:calc(var(--r)+4px);
+  border:1.5px solid rgba(0,255,159,.4);opacity:0;animation:ctaPulse 2.5s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{opacity:0;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+.cta-primary:hover{box-shadow:0 0 28px var(--gglow);transform:translateY(-2px)}
+.cta-ghost{display:inline-flex;align-items:center;font-family:var(--fm);font-size:.8rem;
+  letter-spacing:.08em;background:transparent;color:var(--green);border:1px solid var(--border2);
+  padding:.78rem 1.6rem;border-radius:var(--r);transition:background .2s,border-color .2s}
+.cta-ghost:hover{background:var(--gdim);border-color:var(--green)}
+.fu{opacity:0;transform:translateY(28px);animation:fuAnim .9s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes fuAnim{to{opacity:1;transform:translateY(0)}}
+
+/* ═══════ SECTIONS ═══════ */
+.sec{position:relative;z-index:4;padding:7rem 0;border-top:1px solid var(--border);overflow:hidden;
+  background:rgba(2,5,10,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sec:nth-child(even){background:rgba(4,8,18,.70)}
+.sec::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  opacity:0;transform:scaleX(0);transition:transform .9s var(--ease),opacity .1s}
+.sec.sec-entered::after{opacity:1;transform:scaleX(1)}
+.sec-head{display:flex;align-items:center;gap:.9rem;margin-bottom:3.5rem}
+.sec-num{font-family:var(--fm);font-size:.7rem;color:var(--green);letter-spacing:.15em;
+  border:1px solid var(--border);padding:.2rem .5rem;border-radius:3px;
+  animation:numGlow 3.5s ease-in-out infinite alternate}
+@keyframes numGlow{from{box-shadow:none;color:var(--green)}to{box-shadow:0 0 14px rgba(0,255,159,.4);color:#fff;border-color:var(--green)}}
+.sec-slash{font-family:var(--fm);color:var(--muted2)}
+.sec-title{font-family:var(--fd);font-weight:800;font-size:clamp(1.4rem,3.5vw,2.2rem);letter-spacing:.1em;color:var(--white)}
+
+/* ═══════ ABOUT ═══════ */
+.about-grid{display:grid;grid-template-columns:280px 1fr;gap:4rem;align-items:start}
+.about-frame{position:relative}
+.about-svg{width:100%;filter:drop-shadow(0 0 20px rgba(0,255,159,.18));animation:svgBreathe 4s ease-in-out infinite}
+@keyframes svgBreathe{0%,100%{filter:drop-shadow(0 0 14px rgba(0,255,159,.15))}50%{filter:drop-shadow(0 0 32px rgba(0,255,159,.38))}}
+.about-badge{position:absolute;font-family:var(--fm);font-size:.65rem;letter-spacing:.1em;white-space:nowrap}
+.about-badge.b1{background:var(--green);color:#020508;font-weight:600;padding:.35rem .85rem;border-radius:4px;
+  bottom:10px;right:-10px;animation:badgeFloat 2.5s ease-in-out infinite alternate}
+.about-badge.b2{border:1px solid var(--border2);color:var(--green);background:var(--surface2);
+  padding:.3rem .8rem;border-radius:4px;top:10px;left:-10px;animation:badgeFloat 3s ease-in-out infinite alternate;animation-delay:.5s}
+@keyframes badgeFloat{from{transform:translateY(0)rotate(-1deg)}to{transform:translateY(-8px)rotate(1deg)}}
+.term-block{margin-bottom:2rem}
+.tb-comment{font-family:var(--fm);font-size:.72rem;color:var(--muted);letter-spacing:.06em;margin-bottom:1rem}
+.about-para{font-size:1rem;color:rgba(226,240,235,.7);line-height:1.8;margin-bottom:.9rem}
+.about-para strong{color:var(--white);font-weight:600}
+.about-stats{display:flex;gap:2.5rem;flex-wrap:wrap;padding:1.8rem;
+  border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+.astat{display:flex;flex-direction:column;align-items:center;gap:.2rem;flex:1;min-width:80px}
+.astat-n{font-family:var(--fd);font-size:2.6rem;font-weight:900;color:var(--green);line-height:1;
+  text-shadow:0 0 22px rgba(0,255,159,.4)}
+.astat-plus{font-family:var(--fd);color:var(--green);font-size:1.2rem;margin-top:-.5rem}
+.astat-l{font-family:var(--fm);font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+
+/* ═══════ PROJECTS ═══════ */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,box-shadow .3s;
+  background-image:radial-gradient(circle at var(--glow-x,50%) var(--glow-y,50%),rgba(0,255,159,.05) 0%,transparent 65%)}
+.pcard:hover{border-color:var(--border2);box-shadow:0 0 30px rgba(0,255,159,.08),0 20px 50px rgba(0,0,0,.5)}
+.pcard-img{height:185px;position:relative;overflow:hidden}
+.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),filter .4s;filter:saturate(.55) brightness(.65)}
+.pcard:hover .pcard-img img{transform:scale(1.06);filter:saturate(.85) brightness(.8)}
+.pcard-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(2,5,8,.1),rgba(2,5,8,.72))}
+.pcard-badge{position:absolute;top:.9rem;right:.9rem;font-family:var(--fm);font-size:.58rem;
+  letter-spacing:.12em;background:var(--green);color:#020508;font-weight:700;padding:.22rem .6rem;border-radius:3px}
+.pcard-body{padding:1.3rem;flex:1;display:flex;flex-direction:column}
+.pcard-chips{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.85rem}
+.pcard-chips span{font-family:var(--fm);font-size:.6rem;letter-spacing:.04em;
+  background:rgba(0,255,159,.07);color:var(--green);border:1px solid rgba(0,255,159,.18);
+  padding:.16rem .55rem;border-radius:3px}
+.pcard-title{font-family:var(--fd);font-size:1rem;font-weight:700;letter-spacing:.04em;margin-bottom:.5rem}
+.pcard-desc{font-size:.85rem;color:rgba(226,240,235,.52);line-height:1.62;flex:1;margin-bottom:1.1rem}
+.pcard-actions{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.btn-rm{background:none;border:none;cursor:pointer;font-family:var(--fm);font-size:.74rem;
+  letter-spacing:.06em;color:var(--green);padding:0;transition:letter-spacing .2s}
+.btn-rm:hover{letter-spacing:.12em}
+.pcard-gh{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--fm);font-size:.66rem;
+  color:var(--muted);letter-spacing:.04em;border:1px solid var(--border);padding:.28rem .65rem;
+  border-radius:4px;transition:color .2s,border-color .2s}
+.pcard-gh:hover{color:var(--cyan);border-color:rgba(0,180,216,.4)}
+
+/* ═══════ SKILLS ═══════ */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.skill-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.8rem;
+  transition:border-color .3s,box-shadow .3s,transform .3s var(--ease)}
+.skill-col:hover{border-color:rgba(0,255,159,.3);box-shadow:0 0 24px rgba(0,255,159,.07);transform:translateY(-4px)}
+.skill-col-header{font-family:var(--fm);font-size:.68rem;letter-spacing:.15em;color:var(--green);
+  margin-bottom:1.6rem;padding-bottom:.8rem;border-bottom:1px solid var(--border)}
+.skill-bar-item{margin-bottom:1.2rem}
+.sb-label{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.68rem;
+  letter-spacing:.04em;color:rgba(226,240,235,.6);margin-bottom:.4rem}
+.sb-label span:last-child{color:var(--green)}
+.sb-track{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.sb-fill{height:100%;width:0%;border-radius:2px;background:var(--bar-color,var(--green));
+  transition:width 1.3s var(--ease);box-shadow:0 0 8px var(--bar-color,var(--gglow));
+  position:relative;overflow:hidden}
+.sb-fill::after{content:'';position:absolute;top:0;left:-60%;bottom:0;width:40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:shimmer 2.4s ease-in-out infinite}
+@keyframes shimmer{0%{left:-60%}100%{left:120%}}
+
+/* ═══════ EXPERIENCE ═══════ */
+.timeline{display:flex;flex-direction:column;gap:0;padding-left:1.5rem}
+.tl-item{display:flex;gap:1.8rem;position:relative}
+.tl-connector{display:flex;flex-direction:column;align-items:center;flex-shrink:0;margin-left:-1.5rem}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--green);flex-shrink:0;
+  box-shadow:0 0 12px var(--gglow);margin-top:1.3rem;animation:dotPulse 2.5s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,159,.5),0 0 12px var(--gglow)}50%{box-shadow:0 0 0 8px rgba(0,255,159,0),0 0 20px var(--gglow)}}
+.tl-line{width:1px;flex:1;background:var(--border);margin:.4rem 0;min-height:40px}
+.tl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.6rem 1.8rem;margin-bottom:1.5rem;flex:1;transition:border-color .3s,box-shadow .3s}
+.tl-card:hover{border-color:var(--border2);box-shadow:0 0 20px rgba(0,255,159,.06)}
+.tl-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.8rem}
+.tl-date{font-family:var(--fm);font-size:.65rem;letter-spacing:.12em;color:var(--green);display:block;margin-bottom:.3rem}
+.tl-role{font-family:var(--fd);font-size:1.05rem;font-weight:700;letter-spacing:.04em;margin-bottom:.2rem}
+.tl-company{font-family:var(--fm);font-size:.75rem;color:var(--muted)}
+.tl-status{font-family:var(--fm);font-size:.6rem;letter-spacing:.1em;padding:.25rem .7rem;
+  border-radius:3px;white-space:nowrap;flex-shrink:0;border:1px solid var(--border);color:var(--muted)}
+.tl-status.active{background:rgba(0,255,159,.1);border-color:rgba(0,255,159,.35);color:var(--green)}
+.tl-desc{font-size:.9rem;color:rgba(226,240,235,.6);line-height:1.7;margin-bottom:1rem}
+.tl-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.tl-tags span{font-family:var(--fm);font-size:.6rem;letter-spacing:.06em;border:1px solid var(--border);
+  color:var(--muted);padding:.18rem .6rem;border-radius:3px}
+
+/* ═══════ TESTIMONIALS ═══════ */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.testi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.8rem;display:flex;flex-direction:column;gap:1.2rem;
+  transition:border-color .3s,transform .3s;position:relative;overflow:hidden}
+.testi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--cyan));opacity:0;
+  transform:scaleX(0);transform-origin:left;transition:opacity .4s,transform .5s var(--ease)}
+.testi-card:hover::before{opacity:1;transform:scaleX(1)}
+.testi-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.testi-top{display:flex;justify-content:space-between;align-items:center}
+.testi-quote-mark{font-family:var(--fd);font-size:2.5rem;color:var(--green);line-height:1;opacity:.4}
+.testi-stars{color:var(--yellow);font-size:.95rem;letter-spacing:.05em}
+.testi-text{font-size:.9rem;color:rgba(226,240,235,.65);line-height:1.78;font-style:italic;flex:1}
+.testi-person{display:flex;align-items:center;gap:.9rem}
+.testi-av{width:42px;height:42px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--green),var(--cyan));color:#020508;
+  font-family:var(--fd);font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.testi-info strong{display:block;font-size:.9rem;font-weight:600;margin-bottom:.15rem}
+.testi-info span{font-family:var(--fm);font-size:.68rem;color:var(--muted)}
+
+/* ═══════ CONTACT ═══════ */
+.contact-wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:4rem;align-items:start}
+.contact-body{font-size:.95rem;color:rgba(226,240,235,.6);line-height:1.78;margin-bottom:2rem}
+.contact-links{display:flex;flex-direction:column;gap:.8rem}
+.clink{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;
+  border:1px solid var(--border);border-radius:var(--r);
+  position:relative;overflow:hidden;transition:border-color .2s}
+.clink::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,255,159,.04),transparent);
+  transform:translateX(-100%);transition:transform .35s var(--ease)}
+.clink:hover::before{transform:translateX(0)}.clink:hover{border-color:var(--border2)}
+.clink-icon{width:36px;height:36px;border-radius:var(--r);background:var(--surface2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;flex-shrink:0;color:var(--green)}
+.clink-text{display:flex;flex-direction:column;gap:.15rem}
+.clink-label{font-family:var(--fm);font-size:.6rem;letter-spacing:.15em;color:var(--muted)}
+.clink-val{font-family:var(--fm);font-size:.78rem;color:var(--white);transition:color .2s}
+.clink:hover .clink-val{color:var(--green)}
+.form-terminal{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ft-bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1.2rem;
+  background:rgba(0,255,159,.04);border-bottom:1px solid var(--border)}
+.ft-dot{width:10px;height:10px;border-radius:50%}
+.ft-dot.r{background:#ff5f57}.ft-dot.y{background:#ffbd2e}.ft-dot.g{background:#28ca41}
+.ft-title{font-family:var(--fm);font-size:.65rem;color:var(--muted);margin-left:.3rem}
+.cform{padding:1.6rem;display:flex;flex-direction:column;gap:1.1rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.fg{display:flex;flex-direction:column;gap:.4rem}
+.fg label{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;color:var(--green)}
+.fg input,.fg textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:.8rem 1rem;color:var(--white);font-family:var(--fm);font-size:.82rem;width:100%;
+  transition:border-color .2s,box-shadow .2s;resize:vertical}
+.fg input:focus,.fg textarea:focus{outline:none;border-color:rgba(0,255,159,.4);
+  box-shadow:0 0 0 3px rgba(0,255,159,.06),0 0 14px rgba(0,255,159,.1);caret-color:var(--green)}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(74,112,112,.5)}
+.fg input.err,.fg textarea.err{border-color:var(--red)}
+.ferr{font-family:var(--fm);font-size:.62rem;color:var(--red);min-height:1em;letter-spacing:.04em}
+.form-btn{width:100%;justify-content:center;cursor:pointer;border:none}
+.form-ok{display:none;background:rgba(0,255,159,.08);border:1px solid rgba(0,255,159,.3);
+  color:var(--green);border-radius:var(--r);padding:.9rem 1.2rem;
+  font-family:var(--fm);font-size:.75rem;letter-spacing:.06em}
+.form-ok.show{display:block}
+
+/* ═══════ FOOTER ═══════ */
+.footer{position:relative;z-index:4;background:rgba(4,8,14,.90);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);padding:3.5rem 0 2rem}
+.footer-top{display:flex;align-items:flex-start;justify-content:space-between;
+  flex-wrap:wrap;gap:2rem;margin-bottom:2.5rem}
+.footer-brand-block{display:flex;flex-direction:column;gap:.6rem}
+.footer-logo{font-family:var(--fd);font-weight:900;font-size:1.3rem;letter-spacing:.1em}
+.footer-logo-em{color:var(--green);font-size:.85rem}
+.footer-tagline{font-family:var(--fm);font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+.footer-socials{display:flex;gap:.7rem}
+.fsoc{width:42px;height:42px;border-radius:var(--r);background:var(--surface2);
+  border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;
+  justify-content:center;font-size:.9rem;
+  transition:border-color .2s,color .2s,background .2s,box-shadow .2s,transform .3s}
+.fsoc:hover{border-color:var(--green);color:var(--green);background:var(--gdim);
+  box-shadow:0 0 14px var(--gglow);transform:rotate(8deg) scale(1.12)}
+.footer-nav{display:flex;flex-wrap:wrap;gap:1.8rem;padding:1.8rem 0;border-top:1px solid var(--border)}
+.footer-nav a{font-family:var(--fm);font-size:.72rem;letter-spacing:.06em;color:var(--muted);transition:color .2s}
+.footer-nav a:hover{color:var(--green)}
+.footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;
+  padding-top:1.5rem;border-top:1px solid var(--border);
+  font-family:var(--fm);font-size:.68rem;color:var(--muted);letter-spacing:.04em}
+
+/* ═══════ REVEAL ═══════ */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s var(--ease)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ═══════ CURSOR ═══════ */
+@media(pointer:fine){body,a,button{cursor:none!important}}
+#ccRing{position:fixed;border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%)}
+#ccDot{position:fixed;width:6px;height:6px;background:var(--green);border-radius:50%;
+  pointer-events:none;z-index:99999;transform:translate(-50%,-50%);
+  box-shadow:0 0 8px var(--green);mix-blend-mode:screen}
+
+/* ═══════ GLITCH ═══════ */
+.hero-name.glitching .hn-line{animation:glitchT .28s steps(2) forwards}
+@keyframes glitchT{0%{transform:translate(0);color:inherit}25%{transform:translate(-3px,1px);color:var(--cyan)}
+  50%{transform:translate(3px,-1px);color:var(--yellow)}75%{transform:translate(-2px,2px);color:var(--red)}100%{transform:translate(0);color:inherit}}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:1024px){
+  .hero-content{grid-template-columns:1fr;gap:2.5rem;max-width:680px}
+  .terminal-window{order:-1}
+  .about-grid{grid-template-columns:220px 1fr;gap:2.5rem}
+  .skills-grid{grid-template-columns:1fr 1fr;gap:1.5rem}
+  .projects-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .projects-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .contact-wrap{grid-template-columns:1fr;gap:2.5rem}
+  .about-grid{grid-template-columns:1fr}
+  .about-img-col{display:flex;justify-content:center}
+  .about-svg{max-width:260px}
+}
+@media(max-width:640px){
+  .sec{padding:5rem 0}.hero{padding:6.5rem 1.2rem 4rem}
+  .skills-grid{grid-template-columns:1fr}.about-stats{justify-content:center}
+  .form-row{grid-template-columns:1fr}.footer-top{flex-direction:column}
+  .footer-bottom{flex-direction:column}
+  .hero-name{font-size:clamp(2.2rem,13vw,5rem)}
+  .hero-actions{flex-direction:column}.cta-primary,.cta-ghost{width:100%;justify-content:center}
+  .tl-card-head{flex-direction:column;gap:.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- EARTH + CODE CANVASES -->
+<canvas id="bgEarth" aria-hidden="true"></canvas>
+<canvas id="bgCode"  aria-hidden="true"></canvas>
+
+<!-- OVERLAYS -->
+<div class="grid-bg"  aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-label">// PROJECT_DETAILS</span>
+      <button class="modal-close" id="modalClose" aria-label="Close">[ X ]</button>
+    </div>
+    <div class="modal-emoji" id="modalEmoji">◈</div>
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <p class="modal-desc" id="modalDesc"></p>
+    <div class="modal-sec-lbl">// STACK &amp; LANGUAGES</div>
+    <div class="modal-langs" id="modalLangs"></div>
+    <a class="modal-gh-btn" id="modalGh" href="#" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      &gt;_ OPEN GITHUB REPO
+    </a>
+  </div>
+</div>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav" id="nav">
+  <a href="#hero" class="nav-logo">
+    <span class="logo-bracket">[</span>FM<span class="logo-bracket">]</span>
+    <span class="logo-sub">.dev</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about"        class="nl">&gt;_about</a></li>
+    <li><a href="#projects"     class="nl">&gt;_projects</a></li>
+    <li><a href="#skills"       class="nl">&gt;_skills</a></li>
+    <li><a href="#experience"   class="nl">&gt;_experience</a></li>
+    <li><a href="#testimonials" class="nl">&gt;_testimonials</a></li>
+    <li><a href="#contact"      class="nl">&gt;_contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-header">
+    <span class="drawer-label">// NAVIGATION_MENU</span>
+    <button class="drawer-close" id="drawerClose" aria-label="Close menu">[ X ]</button>
+  </div>
+  <ul class="drawer-ul">
+    <li><a href="#about"        class="dl"><span class="dl-num">01.</span> About</a></li>
+    <li><a href="#projects"     class="dl"><span class="dl-num">02.</span> Projects</a></li>
+    <li><a href="#skills"       class="dl"><span class="dl-num">03.</span> Skills</a></li>
+    <li><a href="#experience"   class="dl"><span class="dl-num">04.</span> Experience</a></li>
+    <li><a href="#testimonials" class="dl"><span class="dl-num">05.</span> Testimonials</a></li>
+    <li><a href="#contact"      class="dl"><span class="dl-num">06.</span> Contact</a></li>
+  </ul>
+  <div class="drawer-links">
+    <a href="https://github.com/FadzaiMumbariki" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/fadzai-mumbariki" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="mailto:fadzaimumbariki@gmail.com">Email</a>
+  </div>
+</div>
+<div class="drawer-bd" id="drawerBd"></div>
+
+<!-- ═══════════════ §1 HERO ═══════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-content">
+    <div class="terminal-window fu" style="--d:.05s">
+      <div class="tw-bar">
+        <span class="tw-dot red"></span><span class="tw-dot yellow"></span><span class="tw-dot green"></span>
+        <span class="tw-title">terminal — fadzai@portfolio:~</span>
+      </div>
+      <div class="tw-body">
+        <p class="tw-line"><span class="tw-prompt">visitor@portfolio:~$</span> <span class="tw-cmd">whoami</span></p>
+        <p class="tw-line tw-out">Fadzai Mumbariki</p>
+        <p class="tw-line"><span class="tw-prompt">visitor@portfolio:~$</span> <span class="tw-cmd">cat role.txt</span></p>
+        <p class="tw-line tw-out tw-typed" id="typedOutput"></p>
+        <p class="tw-line"><span class="tw-prompt">visitor@portfolio:~$</span> <span class="tw-cmd">ls projects/</span></p>
+        <p class="tw-line tw-out">personal_website &nbsp;baby_clothing &nbsp;weather_forecast</p>
+        <p class="tw-line tw-out">first_website &nbsp;calculator &nbsp;notifications</p>
+        <p class="tw-line"><span class="tw-prompt">visitor@portfolio:~$</span> <span class="tw-cursor-blink">█</span></p>
+      </div>
+    </div>
+    <div class="hero-text fu" style="--d:.25s">
+      <p class="hero-sub-label">// INITIALISING PROFILE...</p>
+      <h1 class="hero-name">
+        <span class="hn-line">Fadzai</span>
+        <span class="hn-line accent">Mumbariki</span>
+      </h1>
+      <p class="hero-tagline">Full-Stack Developer &amp; Digital Craftsman</p>
+      <p class="hero-bio">I engineer web experiences that are fast, accessible, and visually striking — from pixel-perfect interfaces to resilient back-end systems. Based in Zimbabwe, building for the world.</p>
+      <div class="hero-actions fu" style="--d:.4s">
+        <a href="#projects" class="cta-primary">&gt;_ VIEW_PROJECTS</a>
+        <a href="#contact"  class="cta-ghost">&gt;_ HIRE_ME</a>
+      </div>
+      <div class="hero-stack fu" style="--d:.55s">
+        <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
+        <span>React</span><span>Python</span><span>Node.js</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-hline h1"></div><div class="hero-hline h2"></div>
+  <div class="hero-vline v1"></div><div class="hero-vline v2"></div>
+  <div class="hero-status"><span class="status-dot"></span><span id="statusText"></span></div>
+</section>
+
+<!-- ═══════════════ §2 ABOUT ═══════════════ -->
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">02</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">ABOUT_ME</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-img-col reveal">
+        <div class="about-frame">
+          <svg class="about-svg" viewBox="0 0 300 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00ff9f" stop-opacity=".25"/><stop offset="100%" stop-color="#00b4d8" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff9f"/><stop offset="100%" stop-color="#00b4d8"/></linearGradient>
+            </defs>
+            <polygon points="150,10 280,80 280,280 150,350 20,280 20,80" fill="url(#ag)" stroke="#00ff9f" stroke-width="1" stroke-opacity=".3"/>
+            <polygon points="150,40 255,100 255,260 150,320 45,260 45,100" fill="none" stroke="#00ff9f" stroke-width=".5" stroke-opacity=".2"/>
+            <rect x="70" y="130" width="160" height="2" fill="#00ff9f" opacity=".15"/>
+            <rect x="70" y="145" width="110" height="2" fill="#00ff9f" opacity=".1"/>
+            <rect x="70" y="160" width="135" height="2" fill="#00ff9f" opacity=".12"/>
+            <rect x="70" y="175" width="90"  height="2" fill="#00ff9f" opacity=".08"/>
+            <rect x="70" y="190" width="150" height="2" fill="#00ff9f" opacity=".13"/>
+            <rect x="70" y="205" width="80"  height="2" fill="#00b4d8" opacity=".2"/>
+            <circle cx="150" cy="105" r="48" fill="#00ff9f" opacity=".08" stroke="#00ff9f" stroke-width="1.5" stroke-opacity=".4"/>
+            <circle cx="150" cy="100" r="34" fill="#00ff9f" opacity=".12"/>
+            <text x="150" y="115" text-anchor="middle" fill="url(#gg)" font-size="40" font-weight="900" font-family="Orbitron,sans-serif" opacity=".9">FM</text>
+            <ellipse cx="150" cy="265" rx="70" ry="50" fill="#00ff9f" opacity=".06" stroke="#00ff9f" stroke-width="1" stroke-opacity=".2"/>
+            <polyline points="20,10 10,10 10,40"       stroke="#00ff9f" stroke-width="2" fill="none"/>
+            <polyline points="280,10 290,10 290,40"    stroke="#00ff9f" stroke-width="2" fill="none"/>
+            <polyline points="20,350 10,350 10,320"    stroke="#00ff9f" stroke-width="2" fill="none"/>
+            <polyline points="280,350 290,350 290,320" stroke="#00ff9f" stroke-width="2" fill="none"/>
+            <line x1="20" y1="180" x2="280" y2="180" stroke="#00ff9f" stroke-width="1" stroke-opacity=".4">
+              <animate attributeName="y1" values="40;340;40" dur="4s" repeatCount="indefinite"/>
+              <animate attributeName="y2" values="40;340;40" dur="4s" repeatCount="indefinite"/>
+            </line>
+          </svg>
+          <div class="about-badge b1">5+ YRS</div>
+          <div class="about-badge b2">◈ OPEN TO WORK</div>
+        </div>
+      </div>
+      <div class="about-text-col reveal">
+        <div class="term-block">
+          <p class="tb-comment">// Hi, I'm Fadzai</p>
+          <p class="about-para">I'm a <strong>full-stack developer</strong> based in Harare, Zimbabwe, with experience building digital products that marry engineering precision with thoughtful design.</p>
+          <p class="about-para">My work spans <strong>e-commerce platforms</strong>, <strong>weather apps</strong>, <strong>personal sites</strong>, and <strong>utility tools</strong> — always with a focus on performance, accessibility, and clean code.</p>
+          <p class="about-para">I believe software should be <strong>felt, not just used</strong>. Every pixel, every millisecond, every interaction matters.</p>
+        </div>
+        <div class="about-stats">
+          <div class="astat reveal"><span class="astat-n" data-t="8">0</span><span class="astat-plus">+</span><span class="astat-l">Projects</span></div>
+          <div class="astat reveal"><span class="astat-n" data-t="2">0</span><span class="astat-plus">+</span><span class="astat-l">Years Exp.</span></div>
+          <div class="astat reveal"><span class="astat-n" data-t="5">0</span><span class="astat-plus">+</span><span class="astat-l">Clients</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §3 PROJECTS ═══════════════ -->
+<section class="sec" id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">03</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">PROJECTS</h2>
+    </div>
+    <div class="projects-grid">
+
+      <article class="pcard reveal"
+        data-title="Personal Website" data-emoji="◈"
+        data-desc="A responsive personal portfolio website built with modern web technologies. Showcases projects, skills, experience, and contact information with a clean professional design and smooth animations throughout."
+        data-langs="HTML5,CSS3,JavaScript,React,Node.js,PostgreSQL"
+        data-github="https://github.com/FadzaiMumbariki/Personal_website.git">
+        <div class="pcard-img">
+          <img src="./images/personal website.png" alt="Personal website" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+          <div class="pcard-badge">FEATURED</div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">Personal Website</h3>
+          <p class="pcard-desc">A responsive personal website built with modern web technologies.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/Personal_website.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pcard reveal"
+        data-title="Baby Clothing Store" data-emoji="▣"
+        data-desc="A cute and fully-featured e-commerce store for baby clothing. Integrated with a modern cart system, product filtering, and a smooth checkout flow. Designed with soft tones and family-friendly UX in mind."
+        data-langs="Next.js,TypeScript,Stripe,Sanity CMS,Tailwind CSS,Vercel"
+        data-github="https://github.com/FadzaiMumbariki/baby_clothing.git">
+        <div class="pcard-img">
+          <img src="./images/baby clothing.png" alt="Baby clothing store" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>Next.js</span><span>TypeScript</span><span>Stripe</span></div>
+          <h3 class="pcard-title">Baby Clothing Store</h3>
+          <p class="pcard-desc">Cute and comfortable baby clothing designed for style, softness, and everyday wear.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/baby_clothing.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pcard reveal"
+        data-title="Weather Forecast App" data-emoji="◉"
+        data-desc="A dynamic weather forecast application providing up-to-date temperature readings, weather conditions, humidity, wind speed, and a 5-day outlook. Connects to a live weather API and presents data with clean, intuitive visuals."
+        data-langs="Python,FastAPI,JavaScript,OpenWeather API,Docker,CSS3"
+        data-github="https://github.com/FadzaiMumbariki/Weather_Forecast.git">
+        <div class="pcard-img">
+          <img src="./images/weather forecast.png" alt="Weather forecast app" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>Python</span><span>FastAPI</span><span>OpenWeather</span></div>
+          <h3 class="pcard-title">Weather Forecast</h3>
+          <p class="pcard-desc">Up-to-date weather information on temperature, conditions, and daily forecasts.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/Weather_Forecast.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pcard reveal"
+        data-title="First Website" data-emoji="▲"
+        data-desc="My first fully-built website — a simple, user-friendly multi-page site designed to introduce services and establish an online presence. A milestone project that laid the groundwork for everything that followed."
+        data-langs="HTML5,CSS3,JavaScript"
+        data-github="https://github.com/FadzaiMumbariki/my-first-website.git">
+        <div class="pcard-img">
+          <img src="./images/first website.png" alt="First website" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">First Website</h3>
+          <p class="pcard-desc">A simple, user-friendly site to introduce services and create an online presence.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/my-first-website.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pcard reveal"
+        data-title="Calculator Web App" data-emoji="◇"
+        data-desc="A fully functional web-based calculator that handles arithmetic operations, percentage calculations, and decimal inputs with a clean UI. Built with vanilla JavaScript and a responsive, keyboard-friendly interface."
+        data-langs="HTML5,CSS3,JavaScript"
+        data-github="https://github.com/FadzaiMumbariki/calculator.git">
+        <div class="pcard-img">
+          <img src="./images/calculator.png" alt="Calculator app" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+          <div class="pcard-badge">NEW</div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">Calculator Web App</h3>
+          <p class="pcard-desc">A clean calculator for fast, accurate arithmetic and mathematical operations.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/calculator.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="pcard reveal"
+        data-title="Pop-Up Notification System" data-emoji="◆"
+        data-desc="A lightweight, reusable pop-up notification component built in vanilla JavaScript. Supports success, error, warning, and info states with smooth slide-in/out animations, auto-dismiss timers, and clean stacking for multiple simultaneous notifications."
+        data-langs="HTML5,CSS3,JavaScript"
+        data-github="https://github.com/FadzaiMumbariki/pop_up_notification.git">
+        <div class="pcard-img">
+          <img src="./images/notification.png" alt="Notification system" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">Notification System</h3>
+          <p class="pcard-desc">A reusable pop-up notification system for events, updates, and user alerts.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/pop_up_notification.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+       <article class="pcard reveal"
+        data-title="Pop-Up Notification System" data-emoji="◆"
+        data-desc="A lightweight, reusable pop-up notification component built in vanilla JavaScript. Supports success, error, warning, and info states with smooth slide-in/out animations, auto-dismiss timers, and clean stacking for multiple simultaneous notifications."
+        data-langs="HTML5,CSS3,JavaScript"
+        data-github="https://www.figma.com/make/47NZ0ti8jeFQReKFluzibS/Two-Sided-Marketplace-App?t=AmWwLMRHOMCIeKUZ-1&preview-route=%2Fwelcome">
+        <div class="pcard-img">
+          <img src="./images/caregiver application.png" alt="Notification system" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">Caregiver Application</h3>
+          <p class="pcard-desc">A caregivers application is a platform that connects families with trusted caregivers, allowing easy booking, communication, and management of care services.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://www.figma.com/make/47NZ0ti8jeFQReKFluzibS/Two-Sided-Marketplace-App?t=AmWwLMRHOMCIeKUZ-1&preview-route=%2Fwelcome" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+      <article class="pcard reveal"
+        data-title="Pop-Up Notification System" data-emoji="◆"
+        data-desc="A lightweight, reusable pop-up notification component built in vanilla JavaScript. Supports success, error, warning, and info states with smooth slide-in/out animations, auto-dismiss timers, and clean stacking for multiple simultaneous notifications."
+        data-langs="Python"
+        data-github="https://github.com/FadzaiMumbariki/student_register.git">
+        <div class="pcard-img">
+          <img src="./images/student register.png" alt="Notification system" loading="lazy"/>
+          <div class="pcard-img-overlay"></div>
+        </div>
+        <div class="pcard-body">
+          <div class="pcard-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+          <h3 class="pcard-title">Student Register</h3>
+          <p class="pcard-desc">A student register is a system for recording and managing student information like names, attendance, and grades.</p>
+          <div class="pcard-actions">
+            <button class="btn-rm">Read More →</button>
+            <a class="pcard-gh" href="https://github.com/FadzaiMumbariki/student_register.git" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </article>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §4 SKILLS ═══════════════ -->
+<section class="sec" id="skills">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">04</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">SKILL_MATRIX</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-col reveal">
+        <div class="skill-col-header">// FRONTEND</div>
+        <div class="skill-bar-item"><div class="sb-label"><span>React / Next.js</span><span>95%</span></div><div class="sb-track"><div class="sb-fill" data-w="95"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>HTML &amp; CSS / Sass</span><span>98%</span></div><div class="sb-track"><div class="sb-fill" data-w="98"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>JavaScript / TypeScript</span><span>92%</span></div><div class="sb-track"><div class="sb-fill" data-w="92"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Tailwind CSS</span><span>90%</span></div><div class="sb-track"><div class="sb-fill" data-w="90"></div></div></div>
+      </div>
+      <div class="skill-col reveal">
+        <div class="skill-col-header">// BACKEND &amp; DATA</div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Node.js / Express</span><span>88%</span></div><div class="sb-track"><div class="sb-fill" data-w="88" style="--bar-color:#00b4d8"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Python / FastAPI</span><span>85%</span></div><div class="sb-track"><div class="sb-fill" data-w="85" style="--bar-color:#00b4d8"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>PostgreSQL / MySQL</span><span>82%</span></div><div class="sb-track"><div class="sb-fill" data-w="82" style="--bar-color:#00b4d8"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>REST APIs / GraphQL</span><span>87%</span></div><div class="sb-track"><div class="sb-fill" data-w="87" style="--bar-color:#00b4d8"></div></div></div>
+      </div>
+      <div class="skill-col reveal">
+        <div class="skill-col-header">// DEVOPS &amp; TOOLS</div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Docker / Kubernetes</span><span>75%</span></div><div class="sb-track"><div class="sb-fill" data-w="75" style="--bar-color:#f7c948"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>AWS / Vercel / Netlify</span><span>80%</span></div><div class="sb-track"><div class="sb-fill" data-w="80" style="--bar-color:#f7c948"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Git / GitHub</span><span>96%</span></div><div class="sb-track"><div class="sb-fill" data-w="96" style="--bar-color:#f7c948"></div></div></div>
+        <div class="skill-bar-item"><div class="sb-label"><span>Figma / UI Design</span><span>78%</span></div><div class="sb-track"><div class="sb-fill" data-w="78" style="--bar-color:#f7c948"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §5 EXPERIENCE ═══════════════ -->
+<section class="sec" id="experience">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">05</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">EXPERIENCE_LOG</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-connector"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-card">
+          <div class="tl-card-head">
+            <div><span class="tl-date">2023 — PRESENT</span><h3 class="tl-role">Senior Full-Stack Developer</h3><p class="tl-company">TechNova Solutions · Remote</p></div>
+            <span class="tl-status active">CURRENT</span>
+          </div>
+          <p class="tl-desc">Leading front-end architecture for a SaaS suite serving 50,000+ users. Introduced a component design system that reduced UI development time by 35%. Mentors a team of 4 junior developers.</p>
+          <div class="tl-tags"><span>React</span><span>Node.js</span><span>AWS</span><span>TypeScript</span><span>Docker</span></div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-connector"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-card">
+          <div class="tl-card-head">
+            <div><span class="tl-date">2021 — 2023</span><h3 class="tl-role">Full-Stack Developer</h3><p class="tl-company">Brightwave Agency · Harare, Zimbabwe</p></div>
+            <span class="tl-status">PAST</span>
+          </div>
+          <p class="tl-desc">Built and maintained 15+ client websites across e-commerce, hospitality, and healthcare sectors. Delivered all projects on time and within budget while collaborating with design and PM teams daily.</p>
+          <div class="tl-tags"><span>Next.js</span><span>PostgreSQL</span><span>PHP</span><span>MySQL</span><span>Docker</span></div>
+        </div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-connector"><div class="tl-dot"></div></div>
+        <div class="tl-card">
+          <div class="tl-card-head">
+            <div><span class="tl-date">2020 — 2021</span><h3 class="tl-role">Junior Web Developer</h3><p class="tl-company">Freelance · Remote</p></div>
+            <span class="tl-status">PAST</span>
+          </div>
+          <p class="tl-desc">Delivered responsive websites and small web apps for local SMEs. Built a strong foundation in HTML, CSS, JavaScript, and PHP while independently managing client relationships and deadlines.</p>
+          <div class="tl-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>PHP</span><span>MySQL</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §6 TESTIMONIALS ═══════════════ -->
+<section class="sec" id="testimonials">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">06</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">CLIENT_REVIEWS</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-top"><div class="testi-quote-mark">"</div><div class="testi-stars">★★★★★</div></div>
+        <p class="testi-text">Fadzai delivered our platform ahead of schedule with zero compromise on quality. The attention to detail — both in the UI and the back-end architecture — was exceptional. Absolutely the best developer I've worked with.</p>
+        <div class="testi-person">
+          <div class="testi-av">SM</div>
+          <div class="testi-info"><strong>Simphiwe Mudiwa</strong><span>Colleague</span></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-top"><div class="testi-quote-mark">"</div><div class="testi-stars">★★★★★</div></div>
+        <p class="testi-text">Working with Fadzai transformed our online store. They understood our vision immediately and translated it into a beautiful, lightning-fast website. Our conversion rate tripled within the first month after launch.</p>
+        <div class="testi-person">
+          <div class="testi-av">TN</div>
+          <div class="testi-info"><strong>Thembelihle Ncube</strong><span>Colleague</span></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-top"><div class="testi-quote-mark">"</div><div class="testi-stars">★★★★★</div></div>
+        <p class="testi-text">The project Fadzai built for us is rock-solid — clean documentation, thoughtful architecture, and outstanding communication throughout. We will definitely collaborate again on future projects.</p>
+        <div class="testi-person">
+          <div class="testi-av">PS</div>
+          <div class="testi-info"><strong>Pelagia Svare</strong><span>Colleague</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §7 CONTACT ═══════════════ -->
+<section class="sec" id="contact">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="sec-num">07</span><span class="sec-slash">//</span>
+      <h2 class="sec-title">CONTACT_ME</h2>
+    </div>
+    <div class="contact-wrap">
+      <div class="contact-left reveal">
+        <div class="term-block">
+          <p class="tb-comment">// Let's build something together</p>
+          <p class="contact-body">Have a project in mind, a collaboration idea, or just want to say hello? I'm always open to new opportunities. Fill out the form or reach me directly — I reply within 24 hours.</p>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:fadzaimumbariki@gmail.com" class="clink">
+            <span class="clink-icon">✉</span>
+            <div class="clink-text"><span class="clink-label">// EMAIL</span><span class="clink-val">fadzaimumbariki@gmail.com</span></div>
+          </a>
+          <a href="https://github.com/FadzaiMumbariki" target="_blank" rel="noopener" class="clink">
+            <span class="clink-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg></span>
+            <div class="clink-text"><span class="clink-label">// GITHUB</span><span class="clink-val">github.com/FadzaiMumbariki</span></div>
+          </a>
+          <a href="https://www.linkedin.com/in/fadzai-mumbariki" target="_blank" rel="noopener" class="clink">
+            <span class="clink-icon" style="font-weight:800;font-size:.9rem">in</span>
+            <div class="clink-text"><span class="clink-label">// LINKEDIN</span><span class="clink-val">linkedin.com/in/fadzai-mumbariki</span></div>
+          </a>
+        </div>
+      </div>
+      <div class="contact-right reveal">
+        <div class="form-terminal">
+          <div class="ft-bar">
+            <span class="ft-dot r"></span><span class="ft-dot y"></span><span class="ft-dot g"></span>
+            <span class="ft-title">send_message.sh</span>
+          </div>
+          <form class="cform" action="https://formsubmit.co/fadzaimumbariki@gmail.com" method="POST" id="contactForm" novalidate>
+            <input type="hidden" name="_subject" value="New portfolio message — Fadzai Mumbariki"/>
+            <input type="hidden" name="_captcha" value="false"/>
+            <input type="hidden" name="_template" value="table"/>
+            <input type="text" name="_honey" style="display:none"/>
+            <div class="form-row">
+              <div class="fg"><label for="fname">// NAME *</label><input type="text" id="fname" name="name" placeholder="Your full name" required autocomplete="name"/><span class="ferr" id="fnameErr"></span></div>
+              <div class="fg"><label for="femail">// EMAIL *</label><input type="email" id="femail" name="email" placeholder="your@email.com" required autocomplete="email"/><span class="ferr" id="femailErr"></span></div>
+            </div>
+            <div class="fg"><label for="fsubject">// SUBJECT</label><input type="text" id="fsubject" name="subject" placeholder="Project inquiry / Collaboration / Hello"/></div>
+            <div class="fg"><label for="fmsg">// MESSAGE *</label><textarea id="fmsg" name="message" rows="5" placeholder="Tell me about your project..." required></textarea><span class="ferr" id="fmsgErr"></span></div>
+            <button type="submit" class="cta-primary form-btn">&gt;_ TRANSMIT_MESSAGE</button>
+            <div class="form-ok" id="formOk">✓ MESSAGE_TRANSMITTED — I'll reply within 24 hours.</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ §8 FOOTER ═══════════════ -->
+<footer class="footer" id="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand-block">
+        <a href="#hero" class="footer-logo"><span class="logo-bracket">[</span>FM<span class="logo-bracket">]</span><span class="footer-logo-em">.dev</span></a>
+        <p class="footer-tagline">// Engineering the web — one commit at a time.</p>
+      </div>
+      <div class="footer-socials">
+        <a href="https://github.com/FadzaiMumbariki" target="_blank" rel="noopener" aria-label="GitHub" class="fsoc">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+        <a href="mailto:fadzaimumbariki@gmail.com" aria-label="Email" class="fsoc">✉</a>
+        <a href="https://www.linkedin.com/in/fadzai-mumbariki" target="_blank" rel="noopener" aria-label="LinkedIn" class="fsoc" style="font-weight:800;font-size:.85rem;letter-spacing:-.02em">in</a>
+      </div>
+    </div>
+    <nav class="footer-nav">
+      <a href="#about">&gt;_about</a>
+      <a href="#projects">&gt;_projects</a>
+      <a href="#skills">&gt;_skills</a>
+      <a href="#experience">&gt;_experience</a>
+      <a href="#testimonials">&gt;_testimonials</a>
+      <a href="#contact">&gt;_contact</a>
+    </nav>
+    <div class="footer-bottom">
+      <span>© 2026 Fadzai Mumbariki. All rights reserved.</span>
+      <span>Crafted with precision &amp; ☕</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════
+   🌍  EARTH GLOBE
+══════════════════════════════════════════════════════ */
+(function Earth(){
+  const cv=document.getElementById('bgEarth'); if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,cx,cy,R,t=0;
+
+  const CONTINENTS=[
+    [[.50,.28],[.48,.32],[.46,.38],[.45,.44],[.47,.52],[.50,.58],[.53,.56],[.55,.50],[.56,.44],[.55,.38],[.53,.32],[.51,.28]],
+    [[.48,.20],[.47,.22],[.48,.24],[.50,.23],[.52,.22],[.53,.20],[.51,.18],[.49,.18]],
+    [[.55,.18],[.58,.16],[.65,.14],[.72,.16],[.76,.20],[.78,.26],[.76,.30],[.72,.32],[.68,.30],[.64,.28],[.60,.24],[.57,.20]],
+    [[.22,.16],[.20,.20],[.18,.26],[.20,.32],[.24,.36],[.28,.34],[.30,.28],[.28,.22],[.24,.16]],
+    [[.28,.40],[.26,.46],[.26,.54],[.28,.60],[.32,.62],[.34,.56],[.33,.48],[.31,.42],[.28,.40]],
+    [[.72,.44],[.70,.46],[.70,.50],[.73,.52],[.76,.50],[.76,.46],[.73,.44]],
+  ];
+
+  const ORBITS=[
+    {rx:1.35,ry:.38,tilt:.3, speed:.0008,phase:0,  sz:3,col:'#00ff9f'},
+    {rx:1.55,ry:.45,tilt:-.5,speed:.0006,phase:2.1,sz:2,col:'#00b4d8'},
+    {rx:1.75,ry:.50,tilt:.7, speed:.0011,phase:4.2,sz:2,col:'#f7c948'},
+  ];
+
+  const COMETS=Array.from({length:5},mkComet);
+  function mkComet(){return{x:Math.random()*2000,y:-30,vx:(Math.random()-.5)*1.2,vy:1.5+Math.random()*2,a:.5+Math.random()*.5,lbl:['const ƒ(){}','git push','npm i','build ✓','ship it!','</>','{}','deploy()'][Math.floor(Math.random()*8)],tail:[]};}
+
+  const STARS=Array.from({length:200},()=>({x:Math.random(),y:Math.random(),r:.3+Math.random()*1.4,a:.1+Math.random()*.8,tw:Math.random()*Math.PI*2,tws:.01+Math.random()*.02}));
+
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;cx=W/2;cy=H/2;R=Math.min(W,H)*.29;}
+  resize(); window.addEventListener('resize',resize);
+
+  function ll3d(lat,lon){const p=(90-lat)*Math.PI/180,th=(lon+180)*Math.PI/180;return{x:-Math.sin(p)*Math.cos(th),y:Math.cos(p),z:Math.sin(p)*Math.sin(th)};}
+  function proj(x3,y3,z3,rot){const c=Math.cos(rot),s=Math.sin(rot);return{sx:cx+((x3*c+z3*s))*R,sy:cy-(y3)*R,z:-x3*s+z3*c};}
+
+  function drawStars(){STARS.forEach(s=>{s.tw+=s.tws;const a=s.a*(.6+.4*Math.sin(s.tw));ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fill();});}
+
+  function drawEarth(rot){
+    const og=ctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.9);
+    og.addColorStop(0,'rgba(0,60,120,.18)');og.addColorStop(.4,'rgba(0,30,80,.10)');og.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();ctx.arc(cx,cy,R*1.9,0,Math.PI*2);ctx.fillStyle=og;ctx.fill();
+
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
+
+    const og2=ctx.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);
+    og2.addColorStop(0,'#1a6fa8');og2.addColorStop(.35,'#0e4d7a');og2.addColorStop(.7,'#082e52');og2.addColorStop(1,'#041a30');
+    ctx.fillStyle=og2;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+
+    CONTINENTS.forEach(poly=>{ctx.beginPath();let f=true;poly.forEach(([u,v])=>{const lon=(u-.5)*360,lat=(.5-v)*180,p3=ll3d(lat,lon),{sx,sy,z}=proj(p3.x,p3.y,p3.z,rot);if(z>-.1){f?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);f=false;}});ctx.closePath();ctx.fillStyle='rgba(34,160,90,.78)';ctx.strokeStyle='rgba(60,220,120,.4)';ctx.lineWidth=.8;ctx.fill();ctx.stroke();});
+
+    ctx.strokeStyle='rgba(0,255,159,.065)';ctx.lineWidth=.5;
+    for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();let f=true;for(let lon=-180;lon<=180;lon+=4){const p3=ll3d(lat,lon),{sx,sy,z}=proj(p3.x,p3.y,p3.z,rot);if(z>0){f?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);f=false;}else f=true;}ctx.stroke();}
+    for(let lon=-180;lon<180;lon+=30){ctx.beginPath();let f=true;for(let lat=-80;lat<=80;lat+=3){const p3=ll3d(lat,lon),{sx,sy,z}=proj(p3.x,p3.y,p3.z,rot);if(z>0){f?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);f=false;}else f=true;}ctx.stroke();}
+
+    const ai=ctx.createRadialGradient(cx,cy,R*.82,cx,cy,R);
+    ai.addColorStop(0,'rgba(0,180,255,0)');ai.addColorStop(.7,'rgba(0,180,255,.04)');ai.addColorStop(1,'rgba(0,180,255,.12)');
+    ctx.fillStyle=ai;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+
+    const sh=ctx.createRadialGradient(cx+R*.5,cy-R*.2,R*.1,cx,cy,R);
+    sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.5,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(0,0,0,.62)');
+    ctx.fillStyle=sh;ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    ctx.restore();
+
+    const ag=ctx.createRadialGradient(cx,cy,R,cx,cy,R*1.22);
+    ag.addColorStop(0,'rgba(0,160,255,.22)');ag.addColorStop(.5,'rgba(0,100,200,.06)');ag.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();ctx.arc(cx,cy,R*1.22,0,Math.PI*2);ctx.fillStyle=ag;ctx.fill();
+
+    const sp=ctx.createRadialGradient(cx-R*.3,cy-R*.3,0,cx-R*.3,cy-R*.3,R*.5);
+    sp.addColorStop(0,'rgba(255,255,255,.10)');sp.addColorStop(.4,'rgba(255,255,255,.03)');sp.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();ctx.fillStyle=sp;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.restore();
+  }
+
+  function drawOrbits(){ORBITS.forEach(o=>{const angle=t*o.speed+o.phase;ctx.save();ctx.translate(cx,cy);ctx.rotate(o.tilt);ctx.beginPath();ctx.ellipse(0,0,R*o.rx,R*o.ry,0,0,Math.PI*2);ctx.strokeStyle=`rgba(${o.col==='#00ff9f'?'0,255,159':o.col==='#00b4d8'?'0,180,216':'247,201,72'},.10)`;ctx.lineWidth=.8;ctx.stroke();const sx=Math.cos(angle)*R*o.rx,sy=Math.sin(angle)*R*o.ry;const g=ctx.createRadialGradient(sx,sy,0,sx,sy,o.sz*5);g.addColorStop(0,o.col);g.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(sx,sy,o.sz*5,0,Math.PI*2);ctx.fillStyle=g;ctx.globalAlpha=.3;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(sx,sy,o.sz,0,Math.PI*2);ctx.fillStyle=o.col;ctx.fill();for(let i=1;i<=8;i++){const ta=angle-i*.08,tx=Math.cos(ta)*R*o.rx,ty=Math.sin(ta)*R*o.ry;ctx.beginPath();ctx.arc(tx,ty,o.sz*(1-i/9),0,Math.PI*2);ctx.fillStyle=o.col;ctx.globalAlpha=(1-i/9)*.4;ctx.fill();ctx.globalAlpha=1;}ctx.restore();});}
+
+  function drawBeams(rot){[{lat:-18,lon:31,lbl:'ZW'},{lat:37,lon:-122,lbl:'US'},{lat:51,lon:0,lbl:'UK'},{lat:35,lon:139,lbl:'JP'}].forEach(b=>{const p3=ll3d(b.lat,b.lon),{sx,sy,z}=proj(p3.x,p3.y,p3.z,rot);if(z<.1)return;const pu=.5+.5*Math.sin(t*.003+b.lon);ctx.beginPath();ctx.arc(sx,sy,3*pu,0,Math.PI*2);ctx.fillStyle=`rgba(0,255,159,${.8*pu})`;ctx.fill();ctx.beginPath();ctx.arc(sx,sy,7*pu,0,Math.PI*2);ctx.strokeStyle=`rgba(0,255,159,${.28*pu})`;ctx.lineWidth=1;ctx.stroke();ctx.font='bold 8px "Share Tech Mono",monospace';ctx.fillStyle=`rgba(0,255,159,${.6*z})`;ctx.fillText(b.lbl,sx+6,sy-4);});}
+
+  function drawComets(){COMETS.forEach((c,i)=>{c.tail.unshift({x:c.x,y:c.y});if(c.tail.length>18)c.tail.pop();c.x+=c.vx;c.y+=c.vy;if(c.y>H+60)COMETS[i]=mkComet();c.tail.forEach((p,j)=>{ctx.fillStyle=`rgba(0,255,159,${(1-j/c.tail.length)*.14})`;ctx.fillRect(p.x-.5,p.y,1,3);});ctx.font='10px "Share Tech Mono",monospace';ctx.fillStyle=`rgba(0,255,159,${c.a*.5})`;ctx.fillText(c.lbl,c.x,c.y);ctx.beginPath();ctx.arc(c.x,c.y,2,0,Math.PI*2);ctx.fillStyle=`rgba(0,255,159,${c.a})`;ctx.fill();});}
+
+  function render(){t++;const rot=t*.002;
+    ctx.clearRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H));
+    bg.addColorStop(0,'#010408');bg.addColorStop(.4,'#010308');bg.addColorStop(1,'#000002');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    drawStars();drawOrbits();drawEarth(rot);drawBeams(rot);drawComets();
+    requestAnimationFrame(render);
+  }
+  render();
+})();
+
+/* ══════════════════════════════════════════════════════
+   💻  FALLING CODE RAIN
+══════════════════════════════════════════════════════ */
+(function CodeRain(){
+  const cv=document.getElementById('bgCode'); if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const TK=[
+    {t:'const',c:[198,120,221],w:'bold'},{t:'function',c:[198,120,221],w:'bold'},
+    {t:'return',c:[198,120,221],w:'bold'},{t:'async',c:[198,120,221],w:'bold'},
+    {t:'await',c:[198,120,221],w:'bold'},{t:'class',c:[198,120,221],w:'bold'},
+    {t:'import',c:[198,120,221],w:'bold'},{t:'export',c:[198,120,221],w:'bold'},
+    {t:'"fadzai.dev"',c:[152,195,121],w:'normal'},{t:"'Zimbabwe'",c:[152,195,121],w:'normal'},
+    {t:'`build ${v}`',c:[152,195,121],w:'normal'},{t:'"Hello World"',c:[152,195,121],w:'normal'},
+    {t:'useState()',c:[97,175,239],w:'normal'},{t:'useEffect()',c:[97,175,239],w:'normal'},
+    {t:'fetchData()',c:[97,175,239],w:'normal'},{t:'deployApp()',c:[97,175,239],w:'normal'},
+    {t:'Promise.all()',c:[97,175,239],w:'normal'},{t:'.then(res =>',c:[97,175,239],w:'normal'},
+    {t:'true',c:[209,154,102],w:'bold'},{t:'false',c:[209,154,102],w:'bold'},
+    {t:'null',c:[209,154,102],w:'bold'},{t:'200 OK',c:[209,154,102],w:'normal'},
+    {t:'// ship it!',c:[92,99,112],w:'normal'},{t:'// v2.0 ✓',c:[92,99,112],w:'normal'},
+    {t:'// Zimbabwe 🌍',c:[92,99,112],w:'normal'},{t:'{ }',c:[198,199,195],w:'normal'},
+    {t:'=>',c:[198,199,195],w:'normal'},{t:'===',c:[198,199,195],w:'normal'},
+    {t:'git push',c:[0,255,159],w:'normal'},{t:'npm build',c:[0,255,159],w:'normal'},
+    {t:'> compiled ✓',c:[0,255,159],w:'normal'},{t:'fadzai.dev',c:[0,255,159],w:'bold'},
+    {t:'<Component />',c:[224,108,117],w:'normal'},{t:'<div>',c:[224,108,117],w:'normal'},
+    {t:'01001111',c:[0,255,159],w:'normal'},{t:'10110101',c:[0,180,216],w:'normal'},
+  ];
+  let W,H,cols=[];const FS=12,CW=165;
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;const n=Math.floor(W/CW);if(cols.length!==n){cols=Array.from({length:n},(_,i)=>({x:i*CW+Math.random()*80,y:Math.random()*-H,spd:.4+Math.random()*.7,tok:TK[Math.floor(Math.random()*TK.length)],a:.03+Math.random()*.07,live:false}));cols.forEach(c=>setTimeout(()=>c.live=true,Math.random()*5000));}}
+  resize();window.addEventListener('resize',resize);
+  function frame(){ctx.clearRect(0,0,W,H);cols.forEach(c=>{if(!c.live)return;c.y+=c.spd;if(c.y>H+30){c.y=-FS*2;c.tok=TK[Math.floor(Math.random()*TK.length)];c.a=.03+Math.random()*.07;c.spd=.4+Math.random()*.7;c.x=Math.floor(c.x/CW)*CW+Math.random()*80;}const [r,g,b]=c.tok.c;ctx.font=`${c.tok.w} ${FS}px "Share Tech Mono",monospace`;ctx.fillStyle=`rgba(${r},${g},${b},${c.a})`;ctx.fillText(c.tok.t,c.x,c.y);ctx.fillStyle=`rgba(${r},${g},${b},${c.a*2.2})`;ctx.fillText(c.tok.t[0]||'.',c.x,c.y-FS);});requestAnimationFrame(frame);}
+  frame();
+})();
+
+/* ══════════════════════════════════════════════════════
+   🌐  HERO PARTICLES
+══════════════════════════════════════════════════════ */
+(function Particles(){
+  const wrap=document.getElementById('heroParticles');if(!wrap)return;
+  const cv=document.createElement('canvas');wrap.appendChild(cv);
+  const ctx=cv.getContext('2d');let W,H;let mx=-999,my=-999;
+  const pts=Array.from({length:55},()=>({x:Math.random()*2000,y:Math.random()*1000,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*1.8+.5,a:Math.random()*.3+.05,p:Math.random()*Math.PI*2}));
+  function resize(){W=cv.width=wrap.offsetWidth;H=cv.height=wrap.offsetHeight;}
+  resize();window.addEventListener('resize',resize);
+  document.addEventListener('mousemove',e=>{const r=wrap.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+  function draw(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.p+=.018;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<100){p.x+=dx/d*1.4;p.y+=dy/d*1.4;}const pu=Math.sin(p.p)*.3+.7;ctx.beginPath();ctx.arc(p.x,p.y,p.r*pu,0,Math.PI*2);ctx.fillStyle=`rgba(0,255,159,${p.a*pu})`;ctx.fill();});for(let i=0;i<55;i++)for(let j=i+1;j<55;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.hypot(dx,dy);if(d<130){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(0,255,159,${.08*(1-d/130)})`;ctx.lineWidth=.5;ctx.stroke();}}requestAnimationFrame(draw);}
+  draw();
+})();
+
+/* ══════════════════════════════════════════════════════
+   🖱  CUSTOM CURSOR
+══════════════════════════════════════════════════════ */
+(function Cursor(){
+  const ring=document.createElement('div');ring.id='ccRing';
+  const dot=document.createElement('div');dot.id='ccDot';
+  document.body.append(ring,dot);
+  let mx=0,my=0,rx=0,ry=0;
+  ring.style.cssText='width:32px;height:32px;border:1.5px solid rgba(0,255,159,.6);transition:width .2s,height .2s,background .2s,border-color .2s';
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';dot.style.left=mx+'px';dot.style.top=my+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.pcard,.tl-card,.testi-card,.skill-col').forEach(el=>{el.addEventListener('mouseenter',()=>{ring.style.width='52px';ring.style.height='52px';ring.style.background='rgba(0,255,159,.07)';ring.style.borderColor='#00ff9f';});el.addEventListener('mouseleave',()=>{ring.style.width='32px';ring.style.height='32px';ring.style.background='transparent';ring.style.borderColor='rgba(0,255,159,.6)';});});
+})();
+
+/* ══════════════════════════════════════════════════════
+   ⚡  GLITCH
+══════════════════════════════════════════════════════ */
+(function(){const n=document.querySelector('.hero-name');if(!n)return;function g(){n.classList.add('glitching');setTimeout(()=>n.classList.remove('glitching'),260);setTimeout(g,3200+Math.random()*4000);}setTimeout(g,2500);})();
+
+/* ══════════════════════════════════════════════════════
+   ⌨  TYPED TEXT
+══════════════════════════════════════════════════════ */
+const phrases=['Full-Stack Developer','React & Node.js Engineer','UI/UX Enthusiast','Open-Source Contributor','Problem Solver'];
+let pIdx=0,cIdx=0,deleting=false;
+const typedEl=document.getElementById('typedOutput');
+if(typedEl){(function tw(){const ph=phrases[pIdx];if(!deleting){typedEl.textContent=ph.slice(0,++cIdx);if(cIdx===ph.length){deleting=true;setTimeout(tw,2000);return;}}else{typedEl.textContent=ph.slice(0,--cIdx);if(cIdx===0){deleting=false;pIdx=(pIdx+1)%phrases.length;}}setTimeout(tw,deleting?40:85);})();}
+
+/* ══════════════════════════════════════════════════════
+   📡  STATUS TEXT
+══════════════════════════════════════════════════════ */
+const sEl=document.getElementById('statusText');
+if(sEl){const m='SYSTEM_ONLINE // OPEN_TO_WORK';let si=0;const iv=setInterval(()=>{sEl.textContent=m.slice(0,++si);if(si>=m.length)clearInterval(iv);},55);}
+
+/* ══════════════════════════════════════════════════════
+   📊  PROGRESS BAR + STICKY NAV
+══════════════════════════════════════════════════════ */
+const pb=document.createElement('div');
+pb.style.cssText='position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#00ff9f,#00b4d8,#00ff9f);background-size:200%;z-index:10000;width:0%;transition:width .1s;box-shadow:0 0 8px #00ff9f';
+document.body.prepend(pb);
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('stuck',window.scrollY>60);pb.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';});
+
+/* ══════════════════════════════════════════════════════
+   🔗  ACTIVE NAV
+══════════════════════════════════════════════════════ */
+const sObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('.nl').forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));});},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>sObs.observe(s));
+
+/* ══════════════════════════════════════════════════════
+   ☰  HAMBURGER
+══════════════════════════════════════════════════════ */
+const hbg=document.getElementById('hamburger'),drw=document.getElementById('drawer'),dbd=document.getElementById('drawerBd'),dclose=document.getElementById('drawerClose');
+function openD(){drw.classList.add('open');dbd.classList.add('show');hbg.classList.add('open');hbg.setAttribute('aria-expanded','true');drw.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeD(){drw.classList.remove('open');dbd.classList.remove('show');hbg.classList.remove('open');hbg.setAttribute('aria-expanded','false');drw.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+hbg.addEventListener('click',()=>drw.classList.contains('open')?closeD():openD());
+dclose.addEventListener('click',closeD);dbd.addEventListener('click',closeD);
+document.querySelectorAll('.dl').forEach(l=>l.addEventListener('click',closeD));
+document.addEventListener('keydown',e=>e.key==='Escape'&&(closeD(),closeModal()));
+
+/* ══════════════════════════════════════════════════════
+   👁  SCROLL REVEAL
+══════════════════════════════════════════════════════ */
+const rObs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*90);rObs.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>rObs.observe(el));
+
+/* ══════════════════════════════════════════════════════
+   🔬  SECTION ENTRANCE LINE
+══════════════════════════════════════════════════════ */
+const secObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('sec-entered');secObs.unobserve(e.target);}});},{threshold:.05});
+document.querySelectorAll('.sec').forEach(s=>secObs.observe(s));
+
+/* ══════════════════════════════════════════════════════
+   🔠  TITLE SCRAMBLE
+══════════════════════════════════════════════════════ */
+const SC='ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789◈▣◉▲◇◆';
+function scramble(el){const orig=el.textContent;let f=0;const iv=setInterval(()=>{el.textContent=orig.split('').map((ch,i)=>{if(ch===' '||ch==='_')return ch;if(f/20>i/orig.length)return ch;return SC[Math.floor(Math.random()*SC.length)];}).join('');if(++f>20){el.textContent=orig;clearInterval(iv);}},40);}
+const tObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){scramble(e.target);tObs.unobserve(e.target);}});},{threshold:.6});
+document.querySelectorAll('.sec-title').forEach(t=>tObs.observe(t));
+
+/* ══════════════════════════════════════════════════════
+   🃏  3D CARD TILT
+══════════════════════════════════════════════════════ */
+document.querySelectorAll('.pcard').forEach(card=>{card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(700px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateY(-5px) scale(1.02)`;card.style.transition='transform .08s ease';card.style.setProperty('--glow-x',(x+.5)*100+'%');card.style.setProperty('--glow-y',(y+.5)*100+'%');});card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.transition='transform .5s var(--ease),box-shadow .3s,border-color .3s';});});
+
+/* ══════════════════════════════════════════════════════
+   ↔  TIMELINE SLIDE-IN
+══════════════════════════════════════════════════════ */
+const tlObs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>{e.target.style.opacity='1';e.target.style.transform='translateX(0)';},i*150);tlObs.unobserve(e.target);}});},{threshold:.15});
+document.querySelectorAll('.tl-item').forEach(item=>{item.style.cssText='opacity:0;transform:translateX(-28px);transition:opacity .6s ease,transform .6s cubic-bezier(0.16,1,0.3,1)';tlObs.observe(item);});
+
+/* ══════════════════════════════════════════════════════
+   🔢  COUNTERS
+══════════════════════════════════════════════════════ */
+const cObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const el=e.target,tgt=parseInt(el.dataset.t);let s=null;const step=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/1400,1);el.textContent=Math.floor((1-Math.pow(1-p,3))*tgt);if(p<1)requestAnimationFrame(step);else el.textContent=tgt;};requestAnimationFrame(step);cObs.unobserve(el);}});},{threshold:.5});
+document.querySelectorAll('.astat-n').forEach(c=>cObs.observe(c));
+
+/* ══════════════════════════════════════════════════════
+   📈  SKILL BARS
+══════════════════════════════════════════════════════ */
+const bObs=new IntersectionObserver(entries=>{entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.style.width=e.target.dataset.w+'%',i*100+200);bObs.unobserve(e.target);}});},{threshold:.3});
+document.querySelectorAll('.sb-fill').forEach(b=>bObs.observe(b));
+
+/* ══════════════════════════════════════════════════════
+   🪟  MODAL
+══════════════════════════════════════════════════════ */
+const mo=document.getElementById('modalOverlay'),mt=document.getElementById('modalTitle'),md=document.getElementById('modalDesc'),ml=document.getElementById('modalLangs'),mg=document.getElementById('modalGh'),me=document.getElementById('modalEmoji'),mc=document.getElementById('modalClose');
+function openModal(card){me.textContent=card.dataset.emoji||'◈';mt.textContent='';md.textContent=card.dataset.desc;mg.href=card.dataset.github||'#';ml.innerHTML='';card.dataset.langs.split(',').forEach(l=>{const s=document.createElement('span');s.textContent=l.trim();ml.appendChild(s);});mo.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{mt.textContent=card.dataset.title;scramble(mt);},80);mc.focus();}
+function closeModal(){mo.classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.btn-rm').forEach(b=>b.addEventListener('click',()=>openModal(b.closest('.pcard'))));
+mc.addEventListener('click',closeModal);mo.addEventListener('click',e=>{if(e.target===mo)closeModal();});
+
+/* ══════════════════════════════════════════════════════
+   📬  CONTACT FORM
+══════════════════════════════════════════════════════ */
+const form=document.getElementById('contactForm'),fok=document.getElementById('formOk');
+function se(id,m){const e=document.getElementById(id);if(e)e.textContent=m;}
+function ce(id){const e=document.getElementById(id);if(e)e.textContent='';}
+if(form){form.addEventListener('submit',e=>{const n=document.getElementById('fname'),em=document.getElementById('femail'),msg=document.getElementById('fmsg');let ok=true;['fnameErr','femailErr','fmsgErr'].forEach(ce);[n,em,msg].forEach(el=>el.classList.remove('err'));if(!n.value.trim()){se('fnameErr','// ERR: Name required');n.classList.add('err');ok=false;}if(!em.value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value)){se('femailErr','// ERR: Valid email required');em.classList.add('err');ok=false;}if(!msg.value.trim()){se('fmsgErr','// ERR: Message required');msg.classList.add('err');ok=false;}if(!ok){e.preventDefault();return;}const btn=form.querySelector('.form-btn');btn.textContent='> TRANSMITTING...';btn.disabled=true;setTimeout(()=>fok.classList.add('show'),800);});['fname','femail','fmsg'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{el.classList.remove('err');ce(id+'Err');});});}
+
+/* ══════════════════════════════════════════════════════
+   🔗  SMOOTH SCROLL
+══════════════════════════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});});
+document.querySelectorAll('.footer-nav a').forEach(a=>{a.addEventListener('mouseenter',()=>{let f=0;const iv=setInterval(()=>{a.style.opacity=f%2===0?'0.2':'1';if(++f>5){clearInterval(iv);a.style.opacity='1';}},50);});});
+</script>
+</body>
+</html>
